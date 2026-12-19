@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MirageCam Prism Glass / Neo-Gradient Palette -->
+    <color name="bg_dark">#0C0F1E</color>
+    <color name="bg_top_glow">#151B38</color>
+    <color name="surface_card">#151A30</color>
+    <color name="surface_elevated">#1E2544</color>
+    <color name="stroke_subtle">#2B335C</color>
+    <color name="stroke_accent">#5B4CF5</color>
+
+    <color name="accent_primary">#8B5CF6</color>
+    <color name="accent_primary_dark">#6D28D9</color>
+    <color name="accent_primary_container">#282152</color>
+    <color name="accent_on_primary_container">#E9D5FF</color>
+
+    <color name="accent_secondary">#06B6D4</color>
+    <color name="accent_cyan_soft">#22D3EE</color>
+    <color name="accent_secondary_container">#103344</color>
+    <color name="accent_on_secondary_container">#A5F3FC</color>
+
+    <color name="status_active_bg">#0F2A36</color>
+    <color name="status_active_stroke">#1A5E73</color>
+    <color name="status_active_text">#22D3EE</color>
+    <color name="status_inactive_bg">#2A1A2E</color>
+    <color name="status_inactive_stroke">#5C344D</color>
+    <color name="status_inactive_text">#FBBF24</color>
+
+    <color name="text_primary">#F1F3FF</color>
+    <color name="text_secondary">#9AA2C8</color>
+    <color name="white">#FFFFFF</color>
+</resources>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">Module de caméra virtuelle photo et vidéo pour Android 12–17 (Camera2 / CameraX / Camera1)</string>
+    <string name="app_subtitle">Caméra virtuelle photo et vidéo · Android 12–17 (Camera2 / Camera1)</string>
+    <string name="device_profile_detecting">Profil de l’appareil : détection…</string>
+    <string name="device_profile_format">Profil : %1$s · Android %2$s (API %3$d)</string>
+
+    <string name="status_checking">Vérification du statut du module…</string>
+    <string name="status_active_title">● Module actif (LSPosed / Vector)</string>
+    <string name="status_active_sub">La synchronisation XSharedPreferences est active. Sélectionnez les applications cibles dans le Scope.</string>
+    <string name="status_active_video_sub">Mode vidéo actif. La lecture en boucle avec remplacement audio est activée pour les applications du Scope.</string>
+    <string name="status_active_video_bg_sub">Mode vidéo actif. Sur les ROM avec limites d’arrière-plan strictes (MIUI/HyperOS, ColorOS, Realme UI, Funtouch, EMUI), activez le démarrage automatique et la batterie sans restriction pour MirageCam.</string>
+    <string name="status_inactive_title">● Module non activé</string>
+    <string name="status_inactive_sub">Activez MirageCam dans LSPosed / Vector, sélectionnez les applications cibles dans le Scope et redémarrez MirageCam.</string>
+
+    <string name="switch_enabled">Activer la caméra virtuelle</string>
+    <string name="enable_hint">Ajoutez les applications cibles au Scope dans LSPosed / Vector. Rouvrez la caméra dans l’application après activation ou désactivation.</string>
+    <string name="label_target_camera">Caméra cible</string>
+    <string name="lens_all">Toutes</string>
+    <string name="lens_back">Arrière</string>
+    <string name="lens_front">Avant</string>
+
+    <string name="section_preview">Aperçu du cadre</string>
+    <string name="meta_none">Aucun média sélectionné</string>
+    <string name="meta_photo">Photo · %1$d×%2$d · %3$d Ko</string>
+    <string name="meta_video">Vidéo · %1$d×%2$d (aperçu)</string>
+    <string name="preview_empty_hint">Choisissez une photo ou une vidéo pour la caméra virtuelle</string>
+    <string name="btn_pick_photo">Choisir photo</string>
+    <string name="btn_pick_photo_loading">Traitement…</string>
+    <string name="btn_pick_video">Choisir vidéo</string>
+    <string name="btn_pick_video_loading">Importation de la vidéo…</string>
+    <string name="video_audio_hint">Lorsqu’une vidéo est sélectionnée, sa piste audio remplace le microphone. Sans piste audio ou pendant le chargement, un silence est envoyé.</string>
+
+    <string name="section_framing">Cadrage et orientation (en direct)</string>
+    <string name="scale_crop">Remplir</string>
+    <string name="scale_fit">Ajuster</string>
+    <string name="btn_reset">Réinitialiser</string>
+    <string name="label_zoom">Zoom : %1$.2fx</string>
+    <string name="label_fine_rot">Rotation fine : %1$+.0f° (total : %2$.0f°)</string>
+
+    <string name="section_presets">Préréglages de cadrage (1–4)</string>
+    <string name="presets_hint">Appuyer pour charger · Appui long pour enregistrer les réglages actuels</string>
+
+    <string name="toast_pick_media_first">Choisissez d’abord une photo ou une vidéo</string>
+    <string name="toast_preset_empty">Le préréglage P%1$d est vide — appui long pour enregistrer</string>
+    <string name="toast_preset_loaded">Préréglage P%1$d chargé</string>
+    <string name="toast_preset_saved">Cadrage actuel enregistré dans P%1$d</string>
+    <string name="toast_photo_loaded">Photo chargée (%1$d×%2$d, %3$d Ko)</string>
+    <string name="toast_photo_error">Erreur d’importation : %1$s</string>
+    <string name="toast_video_loaded">Vidéo chargée (lecture en boucle avec audio)</string>
+    <string name="toast_video_error">Erreur vidéo : %1$s</string>
+
+    <string name="section_compat">Compatibilité Camera2 et performances</string>
+    <string name="fps_hint_default">Fréquence d’images du flux</string>
+    <string name="fps_hint_recommended">Fréquence d’images du flux (recommandé pour cet appareil : %1$d FPS)</string>
+    <string name="switch_auto_sensor_ori">Rotation auto YUV / analyse selon le capteur</string>
+    <string name="switch_auto_preview_aspect">Correction du ratio d’aperçu (évite l’étirement)</string>
+    <string name="switch_preview_sensor_rot">Rotation capteur pour l’aperçu (si pivoté)</string>
+    <string name="switch_auto_mirror_front">Miroir automatique sur la caméra avant</string>
+    <string name="switch_debug_log">Journaux détaillés (adb logcat -s MirageCam)</string>
+
+    <string name="err_decode_image">Impossible de décoder l’image sélectionnée</string>
+    <string name="err_enable_module_first">Activez le module dans LSPosed et redémarrez MirageCam</string>
+    <string name="err_create_video_dir">Impossible de créer le dossier vidéo</string>
+    <string name="err_open_video">Impossible d’ouvrir le fichier vidéo</string>
+    <string name="err_empty_file">Le fichier sélectionné est vide</string>
+    <string name="err_video_duration">Impossible de lire la durée de la vidéo</string>
+    <string name="err_video_first_frame">Impossible de décoder la première image de la vidéo</string>
+    <string name="err_save_video">Impossible d’enregistrer le fichier vidéo</string>
+</resources>

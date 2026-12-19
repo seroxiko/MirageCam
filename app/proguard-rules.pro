@@ -1,0 +1,5 @@
+-keep class com.miragecam.module.hook.XposedEntry { *; }
+-keep class com.miragecam.module.hook.** { *; }
+-keep class com.miragecam.module.shared.VideoContentProvider { *; }
+-keep class com.miragecam.module.shared.VideoAccessReceiver { *; }
+-dontwarn de.robv.android.xposed.**

@@ -1,0 +1,35 @@
+# Gradle & Build outputs
+.gradle/
+build/
+app/build/
+captures/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Local configuration & signing secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# IDE & Editor files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.cxx/
+.externalNativeBuild/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Keep Gradle Wrapper JAR
+!gradle/wrapper/gradle-wrapper.jar

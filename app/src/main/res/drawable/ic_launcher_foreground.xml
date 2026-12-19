@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft ambient refraction ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="1.8"
+        android:strokeAlpha="0.35"
+        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="24"
+                android:startY="24"
+                android:endX="84"
+                android:endY="84"
+                android:startColor="#8B5CF6"
+                android:endColor="#06B6D4" />
+        </aapt:attr>
+    </path>
+
+    <!-- Prism body (Violet -> Cyan neo-gradient) -->
+    <path
+        android:pathData="M54,27 C55.6,27 57.1,27.9 57.9,29.3 L80.5,69.8 C82.2,72.8 80,76.5 76.6,76.5 L31.4,76.5 C28,76.5 25.8,72.8 27.5,69.8 L50.1,29.3 C50.9,27.9 52.4,27 54,27 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="28"
+                android:endX="78"
+                android:endY="76"
+                android:startColor="#8B5CF6"
+                android:centerColor="#4F7CF7"
+                android:endColor="#06B6D4" />
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle glass facet highlight on left prism edge -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.18"
+        android:pathData="M54,29 L31,73.5 L54,60 Z" />
+
+    <!-- Dark optical lens aperture -->
+    <path
+        android:fillColor="#0C0F1E"
+        android:pathData="M54,47 A11.5,11.5 0 1,0 54,70 A11.5,11.5 0 1,0 54,47 Z" />
+
+    <!-- Glowing cyan optical core -->
+    <path
+        android:fillColor="#22D3EE"
+        android:pathData="M54,53.2 A5.3,5.3 0 1,0 54,63.8 A5.3,5.3 0 1,0 54,53.2 Z" />
+
+    <!-- Specular glint -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.85"
+        android:pathData="M56.2,55.2 A1.7,1.7 0 1,0 56.2,58.6 A1.7,1.7 0 1,0 56.2,55.2 Z" />
+</vector>

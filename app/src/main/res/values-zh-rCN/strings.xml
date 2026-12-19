@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">适用于 Android 12–17 的虚拟照片与视频相机模块 (Camera2 / CameraX / Camera1)</string>
+    <string name="app_subtitle">虚拟照片与视频相机 · Android 12–17 (Camera2 / Camera1)</string>
+    <string name="device_profile_detecting">设备配置：正在检测…</string>
+    <string name="device_profile_format">配置：%1$s · Android %2$s (API %3$d)</string>
+
+    <string name="status_checking">正在检查模块状态…</string>
+    <string name="status_active_title">● 模块已激活 (LSPosed / Vector)</string>
+    <string name="status_active_sub">XSharedPreferences 跨进程同步已就绪，请在框架作用域中选择目标应用。</string>
+    <string name="status_active_video_sub">视频模式已启用，将在作用域应用中循环播放并替换音频。</string>
+    <string name="status_active_video_bg_sub">视频模式已启用。在严格限制后台的系统（MIUI/HyperOS、ColorOS、Realme UI、Funtouch、EMUI）上，请为 MirageCam 开启自启动与无限制省电策略。</string>
+    <string name="status_inactive_title">● 模块未激活</string>
+    <string name="status_inactive_sub">请在 LSPosed / Vector 中启用 MirageCam、勾选目标应用并重启 MirageCam。</string>
+
+    <string name="switch_enabled">启用虚拟相机</string>
+    <string name="enable_hint">在 LSPosed / Vector 作用域中添加目标应用。开关变更后请重新打开目标应用相机。</string>
+    <string name="label_target_camera">目标摄像头</string>
+    <string name="lens_all">全部</string>
+    <string name="lens_back">后置</string>
+    <string name="lens_front">前置</string>
+
+    <string name="section_preview">画面预览</string>
+    <string name="meta_none">未选择媒体</string>
+    <string name="meta_photo">照片 · %1$d×%2$d · %3$d KB</string>
+    <string name="meta_video">视频 · %1$d×%2$d（预览）</string>
+    <string name="preview_empty_hint">请选择用于虚拟相机的照片或视频</string>
+    <string name="btn_pick_photo">选择照片</string>
+    <string name="btn_pick_photo_loading">正在处理并同步…</string>
+    <string name="btn_pick_video">选择视频</string>
+    <string name="btn_pick_video_loading">正在导入视频…</string>
+    <string name="video_audio_hint">选择视频后，其音轨将替换麦克风输入；若无音轨或加载中则输出静音。</string>
+
+    <string name="section_framing">构图与方向（实时）</string>
+    <string name="scale_crop">填充</string>
+    <string name="scale_fit">适应</string>
+    <string name="btn_reset">重置</string>
+    <string name="label_zoom">缩放：%1$.2fx</string>
+    <string name="label_fine_rot">微调旋转：%1$+.0f°（总计：%2$.0f°）</string>
+
+    <string name="section_presets">构图预设 (1–4)</string>
+    <string name="presets_hint">点击加载预设 · 长按保存当前设置</string>
+
+    <string name="toast_pick_media_first">请先选择照片或视频</string>
+    <string name="toast_preset_empty">预设 P%1$d 为空 — 长按可保存</string>
+    <string name="toast_preset_loaded">已加载预设 P%1$d</string>
+    <string name="toast_preset_saved">当前构图已保存到 P%1$d</string>
+    <string name="toast_photo_loaded">照片已加载 (%1$d×%2$d, %3$d KB)</string>
+    <string name="toast_photo_error">导入错误：%1$s</string>
+    <string name="toast_video_loaded">视频已加载，将循环播放并同步声音</string>
+    <string name="toast_video_error">视频错误：%1$s</string>
+
+    <string name="section_compat">Camera2 兼容性与性能</string>
+    <string name="fps_hint_default">视频流帧率</string>
+    <string name="fps_hint_recommended">视频流帧率（当前设备推荐：%1$d FPS）</string>
+    <string name="switch_auto_sensor_ori">按传感器方向自动旋转 YUV / 分析流</string>
+    <string name="switch_auto_preview_aspect">预览比例校正（防止拉伸）</string>
+    <string name="switch_preview_sensor_rot">预览应用传感器旋转（画面侧倒时开启）</string>
+    <string name="switch_auto_mirror_front">前置摄像头自动镜像</string>
+    <string name="switch_debug_log">详细日志 (adb logcat -s MirageCam)</string>
+
+    <string name="err_decode_image">无法解码所选图片</string>
+    <string name="err_enable_module_first">请先在 LSPosed 中启用模块并重启 MirageCam</string>
+    <string name="err_create_video_dir">无法创建视频目录</string>
+    <string name="err_open_video">无法打开视频文件</string>
+    <string name="err_empty_file">所选文件为空</string>
+    <string name="err_video_duration">无法读取视频时长</string>
+    <string name="err_video_first_frame">无法读取视频首帧</string>
+    <string name="err_save_video">无法保存视频文件</string>
+</resources>

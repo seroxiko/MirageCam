@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">Виртуальная фото- и видеокамера для Android 12–17 (Camera2 / CameraX / Camera1)</string>
+    <string name="app_subtitle">Виртуальная фото- и видеокамера · Android 12–17 (Camera2 / Camera1)</string>
+    <string name="device_profile_detecting">Профиль устройства: автоопределение…</string>
+    <string name="device_profile_format">Профиль: %1$s · Android %2$s (API %3$d)</string>
+
+    <string name="status_checking">Проверка статуса модуля…</string>
+    <string name="status_active_title">● Модуль активен (LSPosed / Vector)</string>
+    <string name="status_active_sub">Межпроцессная синхронизация XSharedPreferences работает. Выберите целевые приложения в Scope фреймворка.</string>
+    <string name="status_active_video_sub">Режим видео активен. Зацикленное воспроизведение со звуком включено для приложений в Scope.</string>
+    <string name="status_active_video_bg_sub">Режим видео активен. На прошивках с жёстким фоном (MIUI/HyperOS, ColorOS, Realme UI, Funtouch, EMUI) включите «Автозапуск» и «Без ограничений» для MirageCam.</string>
+    <string name="status_inactive_title">● Модуль не активирован</string>
+    <string name="status_inactive_sub">Включите MirageCam в LSPosed / Vector, выберите целевые приложения в Scope и перезапустите MirageCam.</string>
+
+    <string name="switch_enabled">Подмена камеры включена</string>
+    <string name="enable_hint">Добавьте нужные приложения в Scope в LSPosed / Vector. После включения или выключения переоткройте камеру в целевом приложении.</string>
+    <string name="label_target_camera">Целевая камера</string>
+    <string name="lens_all">Все</string>
+    <string name="lens_back">Задняя</string>
+    <string name="lens_front">Фронтальная</string>
+
+    <string name="section_preview">Предпросмотр кадра</string>
+    <string name="meta_none">Медиа не выбрано</string>
+    <string name="meta_photo">Фото · %1$d×%2$d · %3$d КБ</string>
+    <string name="meta_video">Видео · %1$d×%2$d (превью)</string>
+    <string name="preview_empty_hint">Выберите фото или видео для виртуальной камеры</string>
+    <string name="btn_pick_photo">Выбрать фото</string>
+    <string name="btn_pick_photo_loading">Обработка и синхронизация…</string>
+    <string name="btn_pick_video">Выбрать видео</string>
+    <string name="btn_pick_video_loading">Загрузка видео…</string>
+    <string name="video_audio_hint">При выборе видео его звук заменяет микрофон. Если дорожки нет или она загружается — тишина.</string>
+
+    <string name="section_framing">Кадрирование и ориентация (live)</string>
+    <string name="scale_crop">Заполнить</string>
+    <string name="scale_fit">Вписать</string>
+    <string name="btn_reset">Сброс</string>
+    <string name="label_zoom">Зум: %1$.2fx</string>
+    <string name="label_fine_rot">Точный поворот: %1$+.0f° (общий: %2$.0f°)</string>
+
+    <string name="section_presets">Пресеты кадра (1–4)</string>
+    <string name="presets_hint">Нажатие — загрузить пресет · Долгое нажатие — сохранить текущие настройки</string>
+
+    <string name="toast_pick_media_first">Сначала выберите фото или видео</string>
+    <string name="toast_preset_empty">Пресет P%1$d пуст — удерживайте кнопку, чтобы сохранить</string>
+    <string name="toast_preset_loaded">Загружен пресет P%1$d</string>
+    <string name="toast_preset_saved">Текущий кадр сохранён в P%1$d</string>
+    <string name="toast_photo_loaded">Фото загружено (%1$d×%2$d, %3$d КБ)</string>
+    <string name="toast_photo_error">Ошибка импорта: %1$s</string>
+    <string name="toast_video_loaded">Видео загружено и будет повторяться со звуком</string>
+    <string name="toast_video_error">Ошибка видео: %1$s</string>
+
+    <string name="section_compat">Совместимость Camera2 / производительность</string>
+    <string name="fps_hint_default">Частота кадров потока</string>
+    <string name="fps_hint_recommended">Частота кадров потока (рекомендовано для устройства: %1$d FPS)</string>
+    <string name="switch_auto_sensor_ori">Авто-поворот YUV / анализа по сенсору</string>
+    <string name="switch_auto_preview_aspect">Коррекция пропорций превью (против вытягивания)</string>
+    <string name="switch_preview_sensor_rot">Поворот сенсора для превью (если превью боком)</string>
+    <string name="switch_auto_mirror_front">Авто-зеркало на фронтальной камере</string>
+    <string name="switch_debug_log">Подробные логи (adb logcat -s MirageCam)</string>
+
+    <string name="err_decode_image">Не удалось декодировать выбранное изображение</string>
+    <string name="err_enable_module_first">Включите модуль в LSPosed и перезапустите MirageCam</string>
+    <string name="err_create_video_dir">Не удалось создать папку видео</string>
+    <string name="err_open_video">Не удалось открыть видео</string>
+    <string name="err_empty_file">Файл пуст</string>
+    <string name="err_video_duration">Не удалось прочитать длительность видео</string>
+    <string name="err_video_first_frame">Не удалось прочитать первый кадр</string>
+    <string name="err_save_video">Не удалось сохранить файл видео</string>
+</resources>
