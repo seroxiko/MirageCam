@@ -59,7 +59,8 @@ jobs:
         run: |
           mkdir -p dist
           VERSION_TAG="${GITHUB_REF_NAME:-dev}"
-          cp app/build/outputs/apk/release/app-release.apk "dist/MirageCam-${VERSION_TAG}.apk"
+          VERSION_CLEAN="${VERSION_TAG#v}"
+          cp app/build/outputs/apk/release/app-release.apk "dist/MirageCam-${VERSION_CLEAN}.apk"
 
       - name: Clean up decoded keystore
         if: always()

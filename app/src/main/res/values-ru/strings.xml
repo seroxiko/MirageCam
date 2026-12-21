@@ -67,4 +67,8 @@
     <string name="err_video_duration">Не удалось прочитать длительность видео</string>
     <string name="err_video_first_frame">Не удалось прочитать первый кадр</string>
     <string name="err_save_video">Не удалось сохранить файл видео</string>
+
+    <string name="github_star_title">★ Поддержите MirageCam на GitHub</string>
+    <string name="github_star_subtitle">Если MirageCam оказался полезен, поставьте звезду репозиторию на GitHub — это помогает развитию проекта.</string>
+    <string name="github_star_button">★ Поставить звезду на GitHub</string>
 </resources>

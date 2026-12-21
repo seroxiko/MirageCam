@@ -67,4 +67,8 @@
     <string name="err_video_duration">Falha ao ler a duração do vídeo</string>
     <string name="err_video_first_frame">Falha ao decodificar o primeiro quadro</string>
     <string name="err_save_video">Falha ao salvar o arquivo de vídeo</string>
+
+    <string name="github_star_title">★ Apoie o MirageCam no GitHub</string>
+    <string name="github_star_subtitle">Se o MirageCam foi útil para você, deixe uma estrela no repositório do GitHub para apoiar o projeto.</string>
+    <string name="github_star_button">★ Dar uma estrela no GitHub</string>
 </resources>

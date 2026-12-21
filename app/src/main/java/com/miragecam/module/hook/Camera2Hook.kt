@@ -1,5 +1,7 @@
 package com.miragecam.module.hook
 
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.ImageFormat
 import android.graphics.PixelFormat
@@ -27,7 +29,9 @@ import com.miragecam.module.render.EglSurfaceRenderer
 import com.miragecam.module.render.VirtualFrameCache
 import com.miragecam.module.render.YuvConverter
 import com.miragecam.module.shared.DeviceProfile
+import com.miragecam.module.shared.DisplayOrientationResolver
 import com.miragecam.module.shared.FrameTransform
+import com.miragecam.module.shared.SurfaceKind
 import com.miragecam.module.shared.VCamConfig
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -651,9 +655,15 @@ object Camera2Hook {
                     if (!enterDepth(repeatingHookDepth, param)) return
                     val session = param.thisObject as? CameraCaptureSession ?: return
                     val state = findDeviceState(session) ?: return
-                    if (!state.virtualActive) return
-
                     val requests = extractRequests(param.args.firstOrNull())
+                    if (!state.virtualActive) {
+                        val dummy = state.dummySurface
+                        if (dummy != null) {
+                            for (req in requests) restoreRequestRealTargetsIfDummy(req, dummy)
+                        }
+                        return
+                    }
+
                     val realTargets = newIdentitySurfaceSet()
                     val sink = state.ensureDummySurface()
                     for (req in requests) {
@@ -686,9 +696,15 @@ object Camera2Hook {
                     if (!enterDepth(captureHookDepth, param)) return
                     val session = param.thisObject as? CameraCaptureSession ?: return
                     val state = findDeviceState(session) ?: return
-                    if (!state.virtualActive) return
-
                     val requests = extractRequests(param.args.firstOrNull())
+                    if (!state.virtualActive) {
+                        val dummy = state.dummySurface
+                        if (dummy != null) {
+                            for (req in requests) restoreRequestRealTargetsIfDummy(req, dummy)
+                        }
+                        return
+                    }
+
                     val sink = state.ensureDummySurface()
                     val pendingList = ArrayList<PendingCapture>()
                     for (req in requests) {
@@ -874,6 +890,20 @@ object Camera2Hook {
     }
 
     @Suppress("UNCHECKED_CAST")
+    private fun restoreRequestRealTargetsIfDummy(request: CaptureRequest, dummySurface: Surface) {
+        try {
+            val surfaceSet = XposedHelpers.getObjectField(request, "mSurfaceSet") as? MutableCollection<Surface>
+                ?: return
+            if (!surfaceSet.any { it === dummySurface }) return
+            val realTargets = synchronized(lock) { requestRealTargets[request] }
+            if (realTargets.isNullOrEmpty()) return
+            surfaceSet.clear()
+            surfaceSet.addAll(realTargets)
+        } catch (_: Throwable) {
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
     private fun ensureRequestTargetsDummy(request: CaptureRequest, dummySurface: Surface) {
         try {
             val surfaceSet = XposedHelpers.getObjectField(request, "mSurfaceSet") as? MutableCollection<Surface>
@@ -964,6 +994,7 @@ object Camera2Hook {
         private val videoEncoderCache = IdentityHashMap<Surface, Boolean>()
         private val probedSurfaceMeta = IdentityHashMap<Surface, ImageReaderMeta>()
         private val probedNonReaderSurfaces = IdentityHashMap<Surface, Boolean>()
+        private val lastLoggedReaderSpec = IdentityHashMap<Surface, String>()
 
         @Volatile
         private var pumpRunning = false
@@ -1046,27 +1077,40 @@ object Camera2Hook {
                 probedSurfaceMeta[surface]?.let { return it }
                 if (probedNonReaderSurfaces.containsKey(surface)) return null
             }
+            // Never misclassify tracked SurfaceView, TextureView, SurfaceTexture, or MediaCodec/MediaRecorder
+            // surfaces as untracked RGBA_8888 ImageReaders (which would bypass EGL preview orientation).
+            if (SurfaceOriginTracker.isKnownDisplayOrEncoder(surface) ||
+                SurfaceInspector.isPreviewSurface(surface) ||
+                SurfaceInspector.isHwVideoEncoder(surface)
+            ) {
+                synchronized(probedSurfaceMeta) {
+                    probedNonReaderSurfaces[surface] = true
+                }
+                return null
+            }
             val nativeFmt = SurfaceInspector.getSurfaceFormat(surface)
-            val isReaderFormat = nativeFmt != null && (
+            val isExplicitReaderFormat = nativeFmt != null && (
                 nativeFmt == ImageFormat.YUV_420_888 ||
                     nativeFmt == ImageFormat.YV12 ||
                     nativeFmt == ImageFormat.NV21 ||
-                    nativeFmt == PixelFormat.RGBA_8888 ||
-                    nativeFmt == ImageFormat.FLEX_RGBA_8888 ||
                     isStillOnlyFormat(nativeFmt)
                 )
-            if (isReaderFormat) {
+            val isCpuRgbaReader = nativeFmt != null &&
+                (nativeFmt == PixelFormat.RGBA_8888 || nativeFmt == ImageFormat.FLEX_RGBA_8888) &&
+                SurfaceInspector.hasCpuReadUsage(surface)
+
+            if (isExplicitReaderFormat || isCpuRgbaReader) {
                 val sz = SurfaceInspector.getDefaultBufferSize(surface)
                 val synthesized = ImageReaderMeta(
                     width = sz?.first ?: 640,
                     height = sz?.second ?: 480,
-                    format = nativeFmt,
+                    format = nativeFmt!!,
                     maxImages = 2
                 )
                 synchronized(probedSurfaceMeta) {
                     probedSurfaceMeta[surface] = synthesized
                 }
-                VCamLog.d("Probed untracked reader Surface: ${synthesized.width}x${synthesized.height} fmt=0x${Integer.toHexString(nativeFmt)}")
+                VCamLog.i("Probed untracked reader Surface: ${synthesized.width}x${synthesized.height} fmt=0x${Integer.toHexString(nativeFmt)}")
                 return synthesized
             }
             synchronized(probedSurfaceMeta) {
@@ -1091,12 +1135,20 @@ object Camera2Hook {
             stopPumpOnly()
             synchronized(knownRealSurfaces) { knownRealSurfaces.clear() }
             synchronized(repeatingSurfaces) { repeatingSurfaces.clear() }
+            synchronized(probedSurfaceMeta) {
+                probedSurfaceMeta.clear()
+                probedNonReaderSurfaces.clear()
+            }
         }
 
         fun onSessionStarted(realSurfaces: List<Surface>) {
             sessionConfigured = true
             virtualActive = true
             stopPumpOnly()
+            synchronized(probedSurfaceMeta) {
+                probedSurfaceMeta.clear()
+                probedNonReaderSurfaces.clear()
+            }
             synchronized(knownRealSurfaces) {
                 knownRealSurfaces.clear()
                 for (s in realSurfaces) {
@@ -1265,6 +1317,7 @@ object Camera2Hook {
             imageWriters.clear()
             failedWriters.clear()
             videoEncoderCache.clear()
+            lastLoggedReaderSpec.clear()
             try {
                 eglRenderer?.releaseAll()
             } catch (_: Throwable) {
@@ -1331,6 +1384,14 @@ object Camera2Hook {
             }
         }
 
+        private fun isDeviceLandscape(): Boolean {
+            return try {
+                Resources.getSystem()?.configuration?.orientation == Configuration.ORIENTATION_LANDSCAPE
+            } catch (_: Throwable) {
+                false
+            }
+        }
+
         private fun renderDisplaySurface(
             surface: Surface,
             sourceBitmap: Bitmap,
@@ -1338,35 +1399,36 @@ object Camera2Hook {
             mirrorFront: Boolean
         ) {
             val renderer = eglRenderer ?: EglSurfaceRenderer().also { eglRenderer = it }
-            val isVideoEncoder = videoEncoderCache.getOrPut(surface) {
-                SurfaceInspector.isHwVideoEncoder(surface)
+            val tracked = SurfaceOriginTracker.inspectDisplayGeometry(surface)
+            val effectiveKind = when {
+                tracked.kind == SurfaceKind.VIDEO_ENCODER -> SurfaceKind.VIDEO_ENCODER
+                tracked.kind == SurfaceKind.UNKNOWN && videoEncoderCache.getOrPut(surface) {
+                    SurfaceInspector.isHwVideoEncoder(surface)
+                } -> SurfaceKind.VIDEO_ENCODER
+                else -> tracked.kind
             }
-            val normSensorOri = ((cameraInfo.sensorOrientation % 360) + 360) % 360
-            val sensorSwapsAxes = normSensorOri == 90 || normSensorOri == 270
-
-            val extraRot: Int
-            val swapDisplayAspect: Boolean
-            if (isVideoEncoder) {
-                extraRot = if (config.autoSensorOrientation) {
-                    FrameTransform.sensorPreRotation(cameraInfo.sensorOrientation)
-                } else 0
-                swapDisplayAspect = false
-            } else if (config.previewSensorRotation) {
-                extraRot = FrameTransform.sensorPreRotation(cameraInfo.sensorOrientation)
-                swapDisplayAspect = false
-            } else {
-                extraRot = 0
-                swapDisplayAspect = config.autoPreviewAspect && sensorSwapsAxes
-            }
+            val plan = DisplayOrientationResolver.resolve(
+                surfaceKind = effectiveKind,
+                sensorOrientation = cameraInfo.sensorOrientation,
+                viewWidth = tracked.viewWidth,
+                viewHeight = tracked.viewHeight,
+                viewTransformRotationDeg = tracked.viewTransformRotationDeg,
+                isDeviceLandscape = isDeviceLandscape(),
+                config = config
+            )
+            val debugMeta = "kind=$effectiveKind,cam=${cameraInfo.cameraId},sensorOri=${cameraInfo.sensorOrientation}," +
+                "view=${tracked.viewWidth.toInt()}x${tracked.viewHeight.toInt()},vRot=${tracked.viewTransformRotationDeg}," +
+                "prevRot=${config.previewSensorRotation},autoAsp=${config.autoPreviewAspect}"
 
             renderer.renderFrame(
                 surface = surface,
                 sourceBitmap = sourceBitmap,
                 config = config,
                 frameCache = frameCache,
-                extraRotationDegrees = extraRot,
+                extraRotationDegrees = plan.extraRotationDegrees,
                 extraMirrorH = mirrorFront,
-                swapDisplayAspect = swapDisplayAspect
+                swapDisplayAspect = plan.swapDisplayAspect,
+                debugMeta = debugMeta
             )
         }
 
@@ -1515,6 +1577,11 @@ object Camera2Hook {
             }
 
             try {
+                val spec = "YUV:${image.width}x${image.height}:rot=$extraRot:sensor=${cameraInfo.sensorOrientation}:auto=${config.autoSensorOrientation}"
+                if (lastLoggedReaderSpec[surface] != spec) {
+                    lastLoggedReaderSpec[surface] = spec
+                    VCamLog.i("ImageWriter render spec: $spec")
+                }
                 val planes = frameCache.getYuvPlanes(
                     source = sourceBitmap,
                     width = image.width,
@@ -1556,6 +1623,11 @@ object Camera2Hook {
             }
 
             try {
+                val spec = "RGBA:${image.width}x${image.height}:rot=$extraRot:sensor=${cameraInfo.sensorOrientation}:auto=${config.autoSensorOrientation}"
+                if (lastLoggedReaderSpec[surface] != spec) {
+                    lastLoggedReaderSpec[surface] = spec
+                    VCamLog.i("ImageWriter render spec: $spec")
+                }
                 val (_, bmp) = frameCache.getBitmap(
                     source = sourceBitmap,
                     width = image.width,

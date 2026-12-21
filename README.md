@@ -4,7 +4,8 @@
 
 **Privacy-first Android virtual photo & video camera with Prism Glass UI, live framing & synchronized audio**
 
-[![Version](https://img.shields.io/badge/Version-1.0-8B5CF6?style=flat-square)](https://github.com/seroxiko/MirageCam/releases/tag/v1.0)
+[![Version](https://img.shields.io/badge/Version-1.1-8B5CF6?style=flat-square)](https://github.com/seroxiko/MirageCam/releases/tag/v1.1)
+[![GitHub Stars](https://img.shields.io/github/stars/seroxiko/MirageCam?style=flat-square&color=F59E0B&logo=github)](https://github.com/seroxiko/MirageCam/stargazers)
 [![Android CI](https://github.com/seroxiko/MirageCam/actions/workflows/build.yml/badge.svg?style=flat-square)](https://github.com/seroxiko/MirageCam/actions/workflows/build.yml)
 [![Android](https://img.shields.io/badge/Android-12%E2%80%9317%20(API%2031%E2%80%9337)-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Camera](https://img.shields.io/badge/Camera-Camera2%20%7C%20CameraX%20%7C%20Camera1-06B6D4?style=flat-square)](#camera-pipeline--hooks)
@@ -12,7 +13,7 @@
 [![Languages](https://img.shields.io/badge/Languages-7-3B82F6?style=flat-square)](#languages)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
 
-[Download](https://github.com/seroxiko/MirageCam/releases/tag/v1.0) · [Screenshots](#screenshots) · [Highlights](#highlights) · [Framing & Presets](#framing-controls--presets) · [Video & Audio](#video--audio-pipeline) · [Camera Pipeline](#camera-pipeline--hooks) · [Device Profiles](#adaptive-device--soc-profiles) · [Languages](#languages) · [Build](#building-from-source)
+[Download](https://github.com/seroxiko/MirageCam/releases/tag/v1.1) · [Screenshots](#screenshots) · [Highlights](#highlights) · [Framing & Presets](#framing-controls--presets) · [Video & Audio](#video--audio-pipeline) · [Camera Pipeline](#camera-pipeline--hooks) · [Device Profiles](#adaptive-device--soc-profiles) · [Languages](#languages) · [Build](#building-from-source)
 
 </div>
 
@@ -27,7 +28,7 @@
 
 ## Screenshots
 
-UI captures showcasing MirageCam v1.0 (Prism Glass Material 3, Android 12–17 edge-to-edge layout):
+UI captures showcasing MirageCam (Prism Glass Material 3, Android 12–17 edge-to-edge layout):
 
 <table>
   <tr>
@@ -74,6 +75,7 @@ UI captures showcasing MirageCam v1.0 (Prism Glass Material 3, Android 12–17 e
 - **Hardware Video Decode + Synchronized Audio:** Sequential `MediaCodec` GPU OES texture decoding with resolution budgeting (`1080p / 1280p / 1440p` by device tier), `firstPtsUs` timestamp normalization, `MediaMetadataRetriever` compatibility fallback, and jitter-free `AudioRecord` PCM replacement (`8/16/24/32-bit` & `float`).
 - **Full Android 12–17 (API 31–37) Support:** Targets API 37 with native edge-to-edge insets, predictive back navigation, Android 13+ monochrome Material You themed icon, Android 13+ per-app `localeConfig`, and Android 16/17 Camera2 `updateOutputConfigurations` + `JPEG_R` / `HEIC_ULTRAHDR` compatibility.
 - **Comprehensive Camera2, CameraX & Camera1 Hooks:** Renders preview/encoder surfaces via OpenGL ES 2.0 (with resilient Canvas fallback), pushes `YUV_420_888` / `NV21` / `YV12` / `RGBA_8888` buffers via `ImageWriter`, and synthesizes complete `JPEG` still captures (including API 31–32 shadow 1D BLOB `ImageReader` fallback).
+- **Smart Surface Classification & Orientation Resolver (`SurfaceOriginTracker` + `DisplayOrientationResolver`):** Tracks `SurfaceView`, `TextureView`, `SurfaceTexture`, `MediaCodec`, and `MediaRecorder` origins via public APIs across Android 12–17, reads `TextureView.setTransform(Matrix)` and view geometry automatically, prevents display surfaces from being misrouted as `RGBA_8888 ImageReader`s, and guards `HardwareVideoDecoder` against duplicate vendor codec rotations (`90° / 180° / 270°`).
 - **Adaptive Multi-Device & Multi-SoC Engine:** Automatically profiles Qualcomm Snapdragon, MediaTek Dimensity/Helio, Google Tensor, Samsung Exynos, HiSilicon Kirin, and Unisoc devices to balance frame rate, cache budget, and HAL dummy stream bandwidth.
 - **Prism Glass Material 3 UI & Live WYSIWYG Preview:** Deep indigo backdrop, frosted glass cards, Violet → Cyan accents, responsive phone/tablet/foldable layout, and instant framing adjustments synced over `XSharedPreferences`.
 - **Zero Telemetry & Private Media IPC:** No `INTERNET`, `CAMERA`, or `RECORD_AUDIO` permissions in MirageCam. Videos stay in private app storage and are granted only to scoped apps via 256-bit capability tokens and `PendingIntent`-verified temporary URI grants.
@@ -158,7 +160,7 @@ MirageCam follows the system locale automatically and declares `android:localeCo
 - **Root + LSPosed / Vector** supporting New `XSharedPreferences` (`xposedminversion >= 93`)
 
 ### Steps
-1. Download **`MirageCam-1.0.apk`** from [Releases](https://github.com/seroxiko/MirageCam/releases/tag/v1.0) and install it.
+1. Download **`MirageCam-1.1.apk`** from [Releases](https://github.com/seroxiko/MirageCam/releases/tag/v1.1) and install it.
 2. Open **LSPosed Manager** (or Vector), enable **MirageCam**, and select only the target camera apps in **Scope** *(do not select System Framework or System UI)*.
 3. Restart **MirageCam** and confirm the status card turns cyan (**Module active**).
 4. Pick a **photo** or **video**, tune framing/presets as needed, and toggle **Enable virtual camera**.
@@ -213,6 +215,13 @@ adb logcat -s MirageCam
 ## Contributing
 
 Bug reports, device compatibility profiles, translations, and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Support the Project
+
+> **Enjoying MirageCam?**
+> If this project saves you time in development, QA, or privacy testing, please consider giving it a **[⭐ Star on GitHub](https://github.com/seroxiko/MirageCam)** — it helps others discover the module and supports future Android updates!
 
 ---
 

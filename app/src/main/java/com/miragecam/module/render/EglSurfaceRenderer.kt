@@ -63,6 +63,7 @@ class EglSurfaceRenderer {
     private val surfaceSlots = IdentityHashMap<Surface, SurfaceSlot>()
     private val canvasFallbackSurfaces = IdentityHashMap<Surface, Boolean>()
     private val canvasFailCounts = IdentityHashMap<Surface, Int>()
+    private val canvasLoggedSpecs = IdentityHashMap<Surface, String>()
     private val failedSurfaces = IdentityHashMap<Surface, Boolean>()
     private val canvasPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val canvasDstRect = Rect()
@@ -241,7 +242,8 @@ class EglSurfaceRenderer {
         frameCache: VirtualFrameCache,
         extraRotationDegrees: Int,
         extraMirrorH: Boolean,
-        swapDisplayAspect: Boolean = false
+        swapDisplayAspect: Boolean = false,
+        debugMeta: String = ""
     ): Boolean {
         if (!surface.isValid) {
             releaseSurface(surface)
@@ -253,7 +255,7 @@ class EglSurfaceRenderer {
         if (canvasFallbackSurfaces.containsKey(surface)) {
             return renderViaCanvas(
                 surface, sourceBitmap, config, frameCache,
-                extraRotationDegrees, extraMirrorH, swapDisplayAspect
+                extraRotationDegrees, extraMirrorH, swapDisplayAspect, debugMeta
             )
         }
 
@@ -261,7 +263,7 @@ class EglSurfaceRenderer {
             canvasFallbackSurfaces[surface] = true
             return renderViaCanvas(
                 surface, sourceBitmap, config, frameCache,
-                extraRotationDegrees, extraMirrorH, swapDisplayAspect
+                extraRotationDegrees, extraMirrorH, swapDisplayAspect, debugMeta
             )
         }
 
@@ -295,7 +297,7 @@ class EglSurfaceRenderer {
                 canvasFallbackSurfaces[surface] = true
                 return renderViaCanvas(
                     surface, sourceBitmap, config, frameCache,
-                    extraRotationDegrees, extraMirrorH, swapDisplayAspect
+                    extraRotationDegrees, extraMirrorH, swapDisplayAspect, debugMeta
                 )
             }
 
@@ -304,7 +306,7 @@ class EglSurfaceRenderer {
                 canvasFallbackSurfaces[surface] = true
                 return renderViaCanvas(
                     surface, sourceBitmap, config, frameCache,
-                    extraRotationDegrees, extraMirrorH, swapDisplayAspect
+                    extraRotationDegrees, extraMirrorH, swapDisplayAspect, debugMeta
                 )
             }
 
@@ -347,14 +349,15 @@ class EglSurfaceRenderer {
         val surfH = (if (queriedH > 2) queriedH else fallbackH).coerceAtLeast(2)
 
         val normExtraRot = ((extraRotationDegrees % 360) + 360) % 360
-        val swapLogicalAspect = swapDisplayAspect && normExtraRot == 0 && surfW > surfH
+        val swapLogicalAspect = swapDisplayAspect && (normExtraRot == 0 || normExtraRot == 180) && surfW > surfH
         val renderW = if (swapLogicalAspect) surfH else surfW
         val renderH = if (swapLogicalAspect) surfW else surfH
 
-        val spec = "${surfW}x${surfH}->${renderW}x${renderH}:swap=$swapLogicalAspect:rot=$normExtraRot"
+        val spec = "${surfW}x${surfH}->${renderW}x${renderH}:swap=$swapLogicalAspect:rot=$normExtraRot:$debugMeta"
         if (slot.lastLoggedSpec != spec) {
             slot.lastLoggedSpec = spec
-            VCamLog.i("EGL render spec: buf=${surfW}x${surfH}, logical=${renderW}x${renderH}, swapAspect=$swapLogicalAspect, extraRot=$normExtraRot")
+            val suffix = if (debugMeta.isNotEmpty()) ", $debugMeta" else ""
+            VCamLog.i("EGL render spec: buf=${surfW}x${surfH}, logical=${renderW}x${renderH}, swapAspect=$swapLogicalAspect, extraRot=$normExtraRot$suffix")
         }
 
         // Check FrameKey BEFORE calling frameCache.getBitmap() so steady-state ticks do zero CPU/lock work
@@ -434,7 +437,8 @@ class EglSurfaceRenderer {
         frameCache: VirtualFrameCache,
         extraRotationDegrees: Int,
         extraMirrorH: Boolean,
-        swapDisplayAspect: Boolean
+        swapDisplayAspect: Boolean,
+        debugMeta: String = ""
     ): Boolean {
         return try {
             val canvas: Canvas = try {
@@ -446,9 +450,15 @@ class EglSurfaceRenderer {
                 val w = canvas.width.coerceAtLeast(2)
                 val h = canvas.height.coerceAtLeast(2)
                 val normExtraRot = ((extraRotationDegrees % 360) + 360) % 360
-                val swapLogicalAspect = swapDisplayAspect && normExtraRot == 0 && w > h
+                val swapLogicalAspect = swapDisplayAspect && (normExtraRot == 0 || normExtraRot == 180) && w > h
                 val renderW = if (swapLogicalAspect) h else w
                 val renderH = if (swapLogicalAspect) w else h
+                val spec = "${w}x${h}->${renderW}x${renderH}:swap=$swapLogicalAspect:rot=$normExtraRot:$debugMeta"
+                if (canvasLoggedSpecs[surface] != spec) {
+                    canvasLoggedSpecs[surface] = spec
+                    val suffix = if (debugMeta.isNotEmpty()) ", $debugMeta" else ""
+                    VCamLog.i("Canvas render spec: buf=${w}x${h}, logical=${renderW}x${renderH}, swapAspect=$swapLogicalAspect, extraRot=$normExtraRot$suffix")
+                }
                 val (_, rendered) = frameCache.getBitmap(
                     source = sourceBitmap,
                     width = renderW,
@@ -483,6 +493,7 @@ class EglSurfaceRenderer {
     fun releaseSurface(surface: Surface) {
         canvasFallbackSurfaces.remove(surface)
         canvasFailCounts.remove(surface)
+        canvasLoggedSpecs.remove(surface)
         failedSurfaces.remove(surface)
         val slot = surfaceSlots.remove(surface) ?: return
         if (eglDisplay != EGL14.EGL_NO_DISPLAY) {
@@ -505,6 +516,7 @@ class EglSurfaceRenderer {
         }
         canvasFallbackSurfaces.clear()
         canvasFailCounts.clear()
+        canvasLoggedSpecs.clear()
         failedSurfaces.clear()
 
         if (eglDisplay != EGL14.EGL_NO_DISPLAY) {

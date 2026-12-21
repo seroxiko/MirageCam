@@ -14,11 +14,34 @@ import java.lang.reflect.Method
 object SurfaceInspector {
 
     const val HAL_PIXEL_FORMAT_BLOB = 0x21
+    private const val USAGE_SW_READ_MASK = 0x0000000FL
 
     private val isHwVideoEncoderMethod: Method? by lazy {
         try {
             val cls = Class.forName("android.hardware.camera2.utils.SurfaceUtils")
             cls.getMethod("isSurfaceForHwVideoEncoder", Surface::class.java).apply {
+                isAccessible = true
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private val isPreviewSurfaceMethod: Method? by lazy {
+        try {
+            val cls = Class.forName("android.hardware.camera2.utils.SurfaceUtils")
+            cls.getMethod("isSurfaceForPreview", Surface::class.java).apply {
+                isAccessible = true
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private val getSurfaceUsageMethod: Method? by lazy {
+        try {
+            val cls = Class.forName("android.hardware.camera2.utils.SurfaceUtils")
+            cls.getMethod("getSurfaceUsage", Surface::class.java).apply {
                 isAccessible = true
             }
         } catch (_: Throwable) {
@@ -65,6 +88,31 @@ object SurfaceInspector {
         } catch (_: Throwable) {
             false
         }
+    }
+
+    fun isPreviewSurface(surface: Surface): Boolean {
+        if (!surface.isValid) return false
+        val m = isPreviewSurfaceMethod ?: return false
+        return try {
+            (m.invoke(null, surface) as? Boolean) == true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    fun getSurfaceUsage(surface: Surface): Long? {
+        if (!surface.isValid) return null
+        val m = getSurfaceUsageMethod ?: return null
+        return try {
+            m.invoke(null, surface) as? Long
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    fun hasCpuReadUsage(surface: Surface): Boolean {
+        val usage = getSurfaceUsage(surface) ?: return false
+        return (usage and USAGE_SW_READ_MASK) != 0L
     }
 
     /**

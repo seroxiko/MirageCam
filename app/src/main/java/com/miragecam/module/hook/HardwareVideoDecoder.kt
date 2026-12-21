@@ -14,6 +14,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.view.Surface
 import com.miragecam.module.shared.DeviceProfile
+import com.miragecam.module.shared.DisplayOrientationResolver
 import java.io.FileDescriptor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -144,6 +145,7 @@ internal object HardwareVideoDecoder {
             val durationUs = Math.multiplyExact(durationMs, 1000L)
             val startedMs = SystemClock.elapsedRealtime()
             onStarted(startedMs)
+            var checkedMatrixRotation = false
             while (keepRunning()) {
                 if (!inputEnded) {
                     val slot = decoder.dequeueInputBuffer(10_000)
@@ -190,6 +192,29 @@ internal object HardwareVideoDecoder {
                     check(available.tryAcquire(2, TimeUnit.SECONDS)) { "Video texture timeout" }
                     tex.updateTexImage()
                     tex.getTransformMatrix(matrix)
+                    if (!checkedMatrixRotation) {
+                        checkedMatrixRotation = true
+                        val codecAppliedQuarter = (normRotation == 90 || normRotation == 270) &&
+                            DisplayOrientationResolver.hasQuarterRotationInGlMatrix(matrix)
+                        val codecApplied180 = normRotation == 180 &&
+                            DisplayOrientationResolver.has180RotationInGlMatrix(matrix)
+                        if (codecAppliedQuarter || codecApplied180) {
+                            // Some vendor MediaCodec decoders ignore KEY_ROTATION=0 and still apply
+                            // the container rotation in SurfaceTexture's transform matrix.
+                            val unrotatedUv = textureCoordinates(0)
+                            quad.clear()
+                            quad.put(
+                                floatArrayOf(
+                                    -1f, -1f, unrotatedUv[0], unrotatedUv[1],
+                                     1f, -1f, unrotatedUv[2], unrotatedUv[3],
+                                    -1f,  1f, unrotatedUv[4], unrotatedUv[5],
+                                     1f,  1f, unrotatedUv[6], unrotatedUv[7]
+                                )
+                            )
+                            quad.position(0)
+                            VCamLog.i("HardwareVideoDecoder: MediaCodec already rotated transform matrix ($normRotation°); disabled duplicate UV rotation")
+                        }
+                    }
                     GLES20.glViewport(0, 0, width, height)
                     GLES20.glUseProgram(program)
                     GLES20.glActiveTexture(GLES20.GL_TEXTURE0)

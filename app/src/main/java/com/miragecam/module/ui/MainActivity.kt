@@ -1,5 +1,6 @@
 package com.miragecam.module.ui
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -23,6 +24,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
+import com.miragecam.module.BuildConfig
 import com.miragecam.module.R
 import com.miragecam.module.shared.ConfigStore
 import com.miragecam.module.shared.DeviceProfile
@@ -45,10 +47,11 @@ class MainActivity : AppCompatActivity() {
     private val debouncedSaveRunnable = Runnable {
         if (hasPendingDebouncedSave) {
             hasPendingDebouncedSave = false
-            config = store.saveConfig(config)
+            config = store.saveConfig(config, synchronous = true)
         }
     }
 
+    private lateinit var tvVersionPill: TextView
     private lateinit var tvDeviceProfile: TextView
     private lateinit var tvFpsHint: TextView
     private lateinit var cardStatus: MaterialCardView
@@ -78,6 +81,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var switchPreviewSensorRot: MaterialSwitch
     private lateinit var switchAutoMirrorFront: MaterialSwitch
     private lateinit var switchDebugLog: MaterialSwitch
+    private lateinit var btnGithubStar: MaterialButton
 
     private val pickMediaLauncher =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -126,6 +130,7 @@ class MainActivity : AppCompatActivity() {
 
         store = ConfigStore(this)
         bindViews()
+        tvVersionPill.text = "v${BuildConfig.VERSION_NAME}"
         setupListeners()
 
         val profile = DeviceProfile.current
@@ -184,11 +189,12 @@ class MainActivity : AppCompatActivity() {
         mainHandler.removeCallbacks(debouncedSaveRunnable)
         if (hasPendingDebouncedSave) {
             hasPendingDebouncedSave = false
-            config = store.saveConfig(config)
+            config = store.saveConfig(config, synchronous = true)
         }
     }
 
     private fun bindViews() {
+        tvVersionPill = findViewById(R.id.tvVersionPill)
         tvDeviceProfile = findViewById(R.id.tvDeviceProfile)
         tvFpsHint = findViewById(R.id.tvFpsHint)
         cardStatus = findViewById(R.id.cardStatus)
@@ -223,6 +229,7 @@ class MainActivity : AppCompatActivity() {
         switchPreviewSensorRot = findViewById(R.id.switchPreviewSensorRot)
         switchAutoMirrorFront = findViewById(R.id.switchAutoMirrorFront)
         switchDebugLog = findViewById(R.id.switchDebugLog)
+        btnGithubStar = findViewById(R.id.btnGithubStar)
     }
 
     private fun setupListeners() {
@@ -392,6 +399,14 @@ class MainActivity : AppCompatActivity() {
             if (isBindingUi) return@setOnCheckedChangeListener
             updateConfig { it.copy(debugLog = checked) }
         }
+
+        btnGithubStar.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL)))
+            } catch (_: Throwable) {
+                Toast.makeText(this, GITHUB_REPO_URL, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun resetFraming() {
@@ -411,7 +426,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateConfig(transform: (VCamConfig) -> VCamConfig) {
         mainHandler.removeCallbacks(debouncedSaveRunnable)
         hasPendingDebouncedSave = false
-        config = store.saveConfig(transform(config))
+        config = store.saveConfig(transform(config), synchronous = true)
         bindConfigToUi()
     }
 
@@ -583,5 +598,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val GESTURE_SAVE_DEBOUNCE_MS = 65L
+        private const val GITHUB_REPO_URL = "https://github.com/seroxiko/MirageCam"
     }
 }

@@ -24,10 +24,13 @@
         <meta-data
             android:name="xposeddescription"
             android:value="@string/xposed_description" />
-        <!-- minversion 93 enables LSPosed / Vector New XSharedPreferences (MODE_WORLD_READABLE) -->
+        <!-- minversion 93 + xposedsharedprefs enables LSPosed / Vector New XSharedPreferences (MODE_WORLD_READABLE) -->
         <meta-data
             android:name="xposedminversion"
             android:value="93" />
+        <meta-data
+            android:name="xposedsharedprefs"
+            android:value="true" />
 
         <provider
             android:name=".shared.VideoContentProvider"

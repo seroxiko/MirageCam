@@ -74,4 +74,8 @@
     <string name="err_video_duration">Failed to read video duration</string>
     <string name="err_video_first_frame">Failed to decode first video frame</string>
     <string name="err_save_video">Failed to save video file</string>
+
+    <string name="github_star_title">★ Support MirageCam on GitHub</string>
+    <string name="github_star_subtitle">If MirageCam is useful to you, please give the repository a star on GitHub — it helps more users discover the project.</string>
+    <string name="github_star_button">★ Star on GitHub (seroxiko/MirageCam)</string>
 </resources>

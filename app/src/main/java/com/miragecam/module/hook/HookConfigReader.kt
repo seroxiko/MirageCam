@@ -17,17 +17,8 @@ object HookConfigReader {
 
     private const val RELOAD_INTERVAL_MS = 250L
 
-    private val configPrefs: XSharedPreferences by lazy {
-        XSharedPreferences(VCamPrefsContract.MODULE_PACKAGE, VCamPrefsContract.CONFIG_PREFS_NAME).apply {
-            makeWorldReadable()
-        }
-    }
-
-    private val mediaPrefs: XSharedPreferences by lazy {
-        XSharedPreferences(VCamPrefsContract.MODULE_PACKAGE, VCamPrefsContract.MEDIA_PREFS_NAME).apply {
-            makeWorldReadable()
-        }
-    }
+    private var configPrefs: XSharedPreferences? = null
+    private var mediaPrefs: XSharedPreferences? = null
 
     @Volatile
     private var lastReloadTimeMs: Long = 0L
@@ -36,21 +27,69 @@ object HookConfigReader {
     private var cachedConfig: VCamConfig = VCamConfig()
 
     @Volatile
+    private var lastLoggedConfigRev: Long = -1L
+
+    @Volatile
     private var cachedPhotoRev: Long = -1L
 
     @Volatile
     private var cachedBitmap: Bitmap? = null
+
+    private fun openPrefs(name: String): XSharedPreferences {
+        return XSharedPreferences(VCamPrefsContract.MODULE_PACKAGE, name).apply {
+            makeWorldReadable()
+        }
+    }
+
+    private fun obtainConfigPrefs(allowRecreate: Boolean): XSharedPreferences {
+        val current = configPrefs
+        if (current != null) {
+            val empty = try {
+                current.all.isEmpty()
+            } catch (_: Throwable) {
+                false
+            }
+            if (!allowRecreate || !empty) {
+                return current
+            }
+        }
+        return openPrefs(VCamPrefsContract.CONFIG_PREFS_NAME).also { configPrefs = it }
+    }
+
+    private fun obtainMediaPrefs(allowRecreate: Boolean): XSharedPreferences {
+        val current = mediaPrefs
+        if (current != null) {
+            val empty = try {
+                current.all.isEmpty()
+            } catch (_: Throwable) {
+                false
+            }
+            if (!allowRecreate || !empty) {
+                return current
+            }
+        }
+        return openPrefs(VCamPrefsContract.MEDIA_PREFS_NAME).also { mediaPrefs = it }
+    }
 
     @Synchronized
     fun getConfig(forceReload: Boolean = false): VCamConfig {
         val now = SystemClock.uptimeMillis()
         if (forceReload || now - lastReloadTimeMs >= RELOAD_INTERVAL_MS) {
             try {
-                configPrefs.reload()
-                val cfg = VCamConfig.fromPrefs(configPrefs)
+                val prefs = obtainConfigPrefs(allowRecreate = forceReload)
+                prefs.reload()
+                val cfg = VCamConfig.fromPrefs(prefs)
                 cachedConfig = cfg
                 VCamLog.debugEnabled = cfg.debugLog
                 lastReloadTimeMs = now
+                if (cfg.configRevision != lastLoggedConfigRev) {
+                    lastLoggedConfigRev = cfg.configRevision
+                    VCamLog.i(
+                        "Config synced rev=${cfg.configRevision} enabled=${cfg.enabled} " +
+                            "autoSensor=${cfg.autoSensorOrientation} previewRot=${cfg.previewSensorRotation} " +
+                            "autoAspect=${cfg.autoPreviewAspect} userRot=${cfg.rotationQuarter}"
+                    )
+                }
             } catch (t: Throwable) {
                 VCamLog.e("Failed to reload config XSharedPreferences", t)
             }
@@ -70,9 +109,10 @@ object HookConfigReader {
         }
 
         return try {
-            mediaPrefs.reload()
-            val mediaRev = mediaPrefs.getLong(VCamPrefsContract.KEY_MEDIA_REV, 0L)
-            val chunkCount = mediaPrefs.getInt(VCamPrefsContract.KEY_CHUNK_COUNT, 0)
+            val prefs = obtainMediaPrefs(allowRecreate = true)
+            prefs.reload()
+            val mediaRev = prefs.getLong(VCamPrefsContract.KEY_MEDIA_REV, 0L)
+            val chunkCount = prefs.getInt(VCamPrefsContract.KEY_CHUNK_COUNT, 0)
             if (chunkCount <= 0) {
                 VCamLog.d("mediaPrefs has chunkCount=$chunkCount (mediaRev=$mediaRev, expected=${config.photoRevision})")
                 return current?.takeIf { !it.isRecycled }
@@ -80,7 +120,7 @@ object HookConfigReader {
 
             val sb = StringBuilder(chunkCount * VCamPrefsContract.BASE64_CHUNK_SIZE)
             for (i in 0 until chunkCount) {
-                val chunk = mediaPrefs.getString(VCamPrefsContract.KEY_CHUNK_PREFIX + i, null)
+                val chunk = prefs.getString(VCamPrefsContract.KEY_CHUNK_PREFIX + i, null)
                 if (chunk == null) {
                     VCamLog.e("Missing photo chunk $i/$chunkCount")
                     return current?.takeIf { !it.isRecycled }

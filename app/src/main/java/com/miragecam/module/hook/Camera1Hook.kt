@@ -1,5 +1,7 @@
 package com.miragecam.module.hook
 
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.SurfaceTexture
 import android.hardware.Camera
 import android.os.Handler
@@ -11,7 +13,9 @@ import android.view.SurfaceHolder
 import com.miragecam.module.render.EglSurfaceRenderer
 import com.miragecam.module.render.VirtualFrameCache
 import com.miragecam.module.shared.DeviceProfile
+import com.miragecam.module.shared.DisplayOrientationResolver
 import com.miragecam.module.shared.FrameTransform
+import com.miragecam.module.shared.SurfaceKind
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import java.util.WeakHashMap
@@ -343,25 +347,42 @@ object Camera1Hook {
                 val surf = realSurface
                 if (bmp != null && surf != null && surf.isValid) {
                     val renderer = eglRenderer ?: EglSurfaceRenderer().also { eglRenderer = it }
-                    val extraRot = if (config.previewSensorRotation) {
-                        FrameTransform.sensorPreRotation(sensorOrientation)
-                    } else 0
-                    val effectiveOri = if (displayOrientation >= 0) {
-                        displayOrientation
+                    val tracked = SurfaceOriginTracker.inspectDisplayGeometry(surf)
+                    val effectiveKind = if (tracked.kind != SurfaceKind.UNKNOWN) {
+                        tracked.kind
+                    } else if (ownsRealSurface) {
+                        SurfaceKind.SURFACE_TEXTURE
                     } else {
-                        ((sensorOrientation % 360) + 360) % 360
+                        SurfaceKind.SURFACE_VIEW
                     }
-                    val swapsAxes = effectiveOri == 90 || effectiveOri == 270
-                    val swapAspect = config.autoPreviewAspect && !config.previewSensorRotation && swapsAxes
+                    val isLandscape = try {
+                        Resources.getSystem()?.configuration?.orientation == Configuration.ORIENTATION_LANDSCAPE
+                    } catch (_: Throwable) {
+                        false
+                    }
+                    val plan = DisplayOrientationResolver.resolve(
+                        surfaceKind = effectiveKind,
+                        sensorOrientation = sensorOrientation,
+                        displayOrientationOverride = displayOrientation,
+                        viewWidth = tracked.viewWidth,
+                        viewHeight = tracked.viewHeight,
+                        viewTransformRotationDeg = tracked.viewTransformRotationDeg,
+                        isDeviceLandscape = isLandscape,
+                        config = config
+                    )
                     val mirrorFront = config.autoMirrorFront && lensFacing == 0
+                    val debugMeta = "cam1=$cameraId,kind=$effectiveKind,sensorOri=$sensorOrientation,dispOri=$displayOrientation," +
+                        "view=${tracked.viewWidth.toInt()}x${tracked.viewHeight.toInt()},vRot=${tracked.viewTransformRotationDeg}," +
+                        "prevRot=${config.previewSensorRotation},autoAsp=${config.autoPreviewAspect}"
                     renderer.renderFrame(
                         surface = surf,
                         sourceBitmap = bmp,
                         config = config,
                         frameCache = frameCache,
-                        extraRotationDegrees = extraRot,
+                        extraRotationDegrees = plan.extraRotationDegrees,
                         extraMirrorH = mirrorFront,
-                        swapDisplayAspect = swapAspect
+                        swapDisplayAspect = plan.swapDisplayAspect,
+                        debugMeta = debugMeta
                     )
                 }
                 val intervalMs = VideoFrameSource.intervalMs(config.videoRevision, config.fps)

@@ -2,6 +2,21 @@
 
 All notable changes to MirageCam will be documented in this file.
 
+## [1.1] - 2026-12-22
+
+### Added
+- **Public-API Surface Origin Tracking (`SurfaceOriginTracker`):** Tracks `SurfaceView`, `TextureView`, raw `SurfaceTexture`, `MediaCodec.createInputSurface()`, and `MediaRecorder.getSurface()` using identity-safe `IdentityWeakMap` tables across Android 12–17 without relying on blocked hidden `SurfaceUtils` APIs.
+- **Unified Display Orientation & Aspect Resolver (`DisplayOrientationResolver`):** Automatically reads `TextureView.setTransform(Matrix)`, view rotation, and effective scaled view dimensions to counter-rotate explicit 90°/180°/270° preview transforms and prevent portrait/landscape aspect squashing across Camera2, CameraX, Flutter, and Camera1 apps.
+- **GitHub Star Support Card & Dynamic Version Badge:** Added a localized 7-language GitHub Star card in the app footer (`MainActivity`) and bound the header version pill dynamically to `BuildConfig.VERSION_NAME`.
+- **Expanded Render Diagnostics & Unit Tests:** Added detailed `EGL`/`Canvas`/`ImageWriter` render spec logging (`kind`, `sensorOri`, `view`, `vRot`, `prevRot`, `autoAsp`) and 9 new unit tests in `DisplayOrientationResolverTest` (33 unit tests total).
+
+### Fixed
+- **Display Surface Misclassification:** Prevented `SurfaceView`, `TextureView`, `SurfaceTexture`, and hardware video encoder surfaces from ever being misclassified as untracked `RGBA_8888 ImageReader` surfaces (which previously bypassed preview orientation/aspect logic), while preserving NDK `RGBA_8888 AImageReader` detection via CPU-read usage bits.
+- **Duplicate Vendor Video Decoder Rotation:** Added GL transform matrix inspection (`90° / 180° / 270°`) in `HardwareVideoDecoder` so vendor `MediaCodec` decoders that ignore `KEY_ROTATION = 0` no longer double-rotate portrait or upside-down videos.
+- **Mid-Session Disable Safety:** Added `restoreRequestRealTargetsIfDummy()` and session-scoped probe cache resets in `Camera2Hook` to prevent `CaptureRequest contains unconfigured Surface` crashes when toggling MirageCam off between `CaptureRequest.build()` and `createCaptureSession()`.
+- **Synchronous `XSharedPreferences` Sync:** Added `xposedsharedprefs` metadata in `AndroidManifest.xml`, switched UI toggles and debounced slider saves in `MainActivity` to synchronous `commit()`, and hardened `HookConfigReader` against empty initial prefs.
+- **Audio & Video Edge Cases:** Muted unaligned `AudioRecord` direct `ByteBuffer` reads instead of returning early, added a `frameAtTime` thumbnail fallback when importing videos without a `0 ms` sync frame, and fixed aspect-ratio handling for `180°`-rotated portrait views.
+
 ## [1.0] - 2026-12-20
 
 ### Added

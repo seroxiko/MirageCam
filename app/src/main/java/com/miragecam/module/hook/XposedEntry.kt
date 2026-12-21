@@ -23,6 +23,7 @@ class XposedEntry : IXposedHookLoadPackage {
             "Loaded MirageCam in $pkg (proc=${lpparam.processName}, API=${Build.VERSION.SDK_INT}, profile=${profile.summaryLabel})"
         )
         ImageReaderTracker.install()
+        SurfaceOriginTracker.install()
         Camera2Hook.install(lpparam.classLoader)
         Camera1Hook.install()
         AudioRecordHook.install()

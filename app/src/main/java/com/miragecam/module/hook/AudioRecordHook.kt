@@ -131,7 +131,11 @@ internal object AudioRecordHook {
                 count / bytesPerSample
             }
             is ByteBuffer -> {
-                if (!target.isDirect || target.isReadOnly || count > target.capacity() || count % bytesPerSample != 0) {
+                if (!target.isDirect || target.isReadOnly || count > target.capacity()) {
+                    return
+                }
+                if (count % bytesPerSample != 0) {
+                    PcmOutput.writeSilence(target, 0, count, format)
                     return
                 }
                 count / bytesPerSample

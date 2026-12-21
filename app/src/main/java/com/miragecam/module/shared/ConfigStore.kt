@@ -188,6 +188,7 @@ class ConfigStore(private val context: Context) {
                 val duration = decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
                 require(duration > 0) { context.getString(R.string.err_video_duration) }
                 frame = decoder.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                    ?: decoder.frameAtTime
                     ?: error(context.getString(R.string.err_video_first_frame))
             } finally { decoder.release() }
             val longest = max(frame.width, frame.height).coerceAtLeast(1)

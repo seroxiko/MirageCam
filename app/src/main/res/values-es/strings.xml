@@ -67,4 +67,8 @@
     <string name="err_video_duration">No se pudo leer la duración del video</string>
     <string name="err_video_first_frame">No se pudo decodificar el primer fotograma</string>
     <string name="err_save_video">No se pudo guardar el archivo de video</string>
+
+    <string name="github_star_title">★ Apoya MirageCam en GitHub</string>
+    <string name="github_star_subtitle">Si MirageCam te resulta útil, dale una estrella al repositorio en GitHub para apoyar el proyecto.</string>
+    <string name="github_star_button">★ Dar una estrella en GitHub</string>
 </resources>

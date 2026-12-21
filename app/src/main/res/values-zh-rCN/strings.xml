@@ -67,4 +67,8 @@
     <string name="err_video_duration">无法读取视频时长</string>
     <string name="err_video_first_frame">无法读取视频首帧</string>
     <string name="err_save_video">无法保存视频文件</string>
+
+    <string name="github_star_title">★ 在 GitHub 上支持 MirageCam</string>
+    <string name="github_star_subtitle">如果 MirageCam 对你有帮助，欢迎在 GitHub 上点一颗 Star，支持项目持续维护更新。</string>
+    <string name="github_star_button">★ 前往 GitHub 点 Star</string>
 </resources>

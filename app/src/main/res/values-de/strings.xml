@@ -67,4 +67,8 @@
     <string name="err_video_duration">Videodauer konnte nicht gelesen werden</string>
     <string name="err_video_first_frame">Erstes Videobild konnte nicht dekodiert werden</string>
     <string name="err_save_video">Videodatei konnte nicht gespeichert werden</string>
+
+    <string name="github_star_title">★ MirageCam auf GitHub unterstützen</string>
+    <string name="github_star_subtitle">Wenn dir MirageCam hilft, gib dem Repository gerne einen Stern auf GitHub — das unterstützt die Weiterentwicklung.</string>
+    <string name="github_star_button">★ Auf GitHub mit Stern markieren</string>
 </resources>
